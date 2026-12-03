@@ -1,0 +1,46 @@
+{
+  "name": "chess-escritorio",
+  "productName": "Chess Escritorio",
+  "version": "1.0.0",
+  "description": "chess.com en una ventana propia de Windows, con bandeja y avisos de partidas diarias",
+  "main": "src/main.js",
+  "author": "SuezUno",
+  "license": "GPL-3.0",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "icono": "node scripts/icono.js",
+    "dist": "sh scripts/instalador.sh"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "es.suez.chess-escritorio",
+    "productName": "Chess Escritorio",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "afterPack": "scripts/despues-de-empaquetar.js"
+  }
+}

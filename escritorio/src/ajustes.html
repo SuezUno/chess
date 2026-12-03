@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Ajustes</title>
+<style>
+  :root { color-scheme: dark; --fondo: #262421; --caja: #312e2b; --texto: #e8e6e3; --suave: #a7a6a2; --verde: #81b64c; --rojo: #e05a4f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 22px; background: var(--fondo); color: var(--texto); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 16px; }
+  label { display: block; margin: 0 0 14px; }
+  .fila { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .fila label { margin: 0; }
+  input[type=text], input[type=number] {
+    width: 100%; margin-top: 5px; padding: 8px 10px; border-radius: 6px; border: 1px solid #45423e;
+    background: var(--caja); color: var(--texto); font: inherit;
+  }
+  input[type=number] { width: 90px; }
+  input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--verde); }
+  .ayuda { color: var(--suave); font-size: 12px; margin-top: 3px; }
+  .botones { display: flex; gap: 10px; margin-top: 20px; }
+  button { padding: 9px 16px; border-radius: 6px; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+  .principal { background: var(--verde); color: #fff; }
+  .secundario { background: #45423e; color: var(--texto); }
+  #estado { min-height: 20px; margin-top: 12px; font-size: 13px; }
+  .error { color: var(--rojo); } .ok { color: var(--verde); }
+</style>
+</head>
+<body>
+<h1>Ajustes</h1>
+
+<label>Tu usuario de chess.com
+  <input type="text" id="usuario" placeholder="p. ej. Suez17" autocomplete="off" spellcheck="false">
+  <div class="ayuda">Solo se usa para mirar tus partidas diarias en la API pública. No hace falta contraseña.</div>
+</label>
+
+<div class="fila"><input type="checkbox" id="notificar"><label for="notificar">Avisarme cuando me toque mover</label></div>
+<div class="fila"><input type="checkbox" id="avisarTerminadas"><label for="avisarTerminadas">Avisarme cuando termine una partida</label></div>
+
+<label>Avisar si me quedan menos de (horas)
+  <input type="number" id="avisoTiempoHoras" min="0" max="72" step="1">
+</label>
+<label>Comprobar cada (minutos)
+  <input type="number" id="intervaloMin" min="1" max="60" step="1">
+  <div class="ayuda">La API de chess.com puede ir unos minutos por detrás de la web.</div>
+</label>
+
+<div class="fila"><input type="checkbox" id="cerrarABandeja"><label for="cerrarABandeja">Al cerrar, seguir en la bandeja (junto al reloj)</label></div>
+<div class="fila"><input type="checkbox" id="inicioConWindows"><label for="inicioConWindows">Iniciar con Windows (oculta, solo avisos)</label></div>
+
+<label>Atajo para mostrar u ocultar la app desde cualquier sitio
+  <input type="text" id="atajoGlobal" spellcheck="false">
+  <div class="ayuda">Formato de Electron, p. ej. CommandOrControl+Alt+C. Vacío = sin atajo.</div>
+</label>
+
+<div class="botones">
+  <button class="principal" id="guardar">Guardar</button>
+  <button class="secundario" id="probar">Probar aviso</button>
+</div>
+<div id="estado"></div>
+
+<script>
+  const campos = ['usuario', 'notificar', 'avisarTerminadas', 'avisoTiempoHoras', 'intervaloMin', 'cerrarABandeja', 'inicioConWindows', 'atajoGlobal'];
+  const $ = (id) => document.getElementById(id);
+  const estado = (texto, clase) => { $('estado').textContent = texto; $('estado').className = clase || ''; };
+
+  window.ajustesApi.leer().then((a) => {
+    for (const c of campos) {
+      const el = $(c);
+      if (el.type === 'checkbox') el.checked = Boolean(a[c]); else el.value = a[c] ?? '';
+    }
+    if (!a.usuario) $('usuario').focus();
+  });
+
+  $('guardar').addEventListener('click', async () => {
+    const cambios = {};
+    for (const c of campos) {
+      const el = $(c);
+      cambios[c] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
+    }
+    estado('Comprobando…');
+    const r = await window.ajustesApi.guardar(cambios);
+    if (!r.ok) return estado(r.error, 'error');
+    if (!r.atajoOk) return estado('Guardado, pero el atajo no se pudo registrar (¿lo usa otra app?).', 'error');
+    estado('Guardado ✓', 'ok');
+    setTimeout(() => window.close(), 700);
+  });
+
+  $('probar').addEventListener('click', async () => {
+    const ok = await window.ajustesApi.probar();
+    estado(ok ? 'Aviso enviado. Si no lo ves, revisa las notificaciones de Windows.' : 'Este sistema no admite avisos.', ok ? 'ok' : 'error');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') window.close();
+    if (e.key === 'Enter') $('guardar').click();
+  });
+</script>
+</body>
+</html>

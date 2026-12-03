@@ -1,0 +1,32 @@
+name: Chess Escritorio (Windows)
+on:
+  push:
+    branches: [claude/escritorio, main]
+    paths: [escritorio/**, .github/workflows/escritorio.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: escritorio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: escritorio/package-lock.json
+      - run: sudo apt-get update && sudo apt-get install -y nsis
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Chess-Escritorio-instalador
+          path: escritorio/dist/Chess Escritorio Setup *.exe
+          retention-days: 30
