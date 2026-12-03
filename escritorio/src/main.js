@@ -13,9 +13,9 @@ const PARTICION = 'persist:chess';
 const ICONO = path.join(__dirname, 'iconos', 'icono.png');
 const ICONO_BANDEJA = path.join(__dirname, 'iconos', 'bandeja.png');
 
-// Dominios que se abren dentro de la app (chess.com y los inicios de sesión).
+// Dominios que se abren dentro de la app (chess.com y los inicios de sesión que no bloquean Electron; Google se abre en el navegador).
 const DOMINIOS_APP = [
-  'chess.com', 'chesscomfiles.com', 'accounts.google.com', 'facebook.com',
+  'chess.com', 'chesscomfiles.com', 'facebook.com',
   'appleid.apple.com', 'login.live.com', 'login.microsoftonline.com',
 ];
 const esDeApp = (url) => {
