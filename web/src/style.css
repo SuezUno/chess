@@ -57,6 +57,38 @@ progress { width: 100%; height: 6px; margin-top: 10px; accent-color: var(--accen
 .stat b { font: 600 1.6rem var(--serif); font-variant-numeric: tabular-nums; line-height: 1.2; }
 .stat small { color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Elo evolution */
+.elo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.elo-mod { background: var(--bg); color: var(--text); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  display: flex; flex-direction: column; align-items: stretch; gap: 3px; text-align: left; font-weight: 400; min-height: 0; }
+.elo-mod:hover:not(:disabled) { filter: none; border-color: var(--accent); }
+.elo-mod.active { background: var(--accent-soft); border-color: var(--accent); }
+.elo-mod.empty { opacity: .6; }
+.elo-mod-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: .78rem; color: var(--muted); }
+.elo-mod-name { text-transform: uppercase; letter-spacing: .05em; font-weight: 600; color: var(--text); }
+.elo-mod-val { display: flex; align-items: baseline; gap: 6px; }
+.elo-mod-val b { font: 600 1.45rem var(--serif); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.elo-delta { font-size: .76rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+.elo-delta.up { color: var(--accent); }
+.elo-delta.down { color: var(--bad); }
+.elo-mod-lvl { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: .76rem; color: var(--muted); }
+.elo-mod-lvl .dots { color: var(--accent); }
+.elo-summary { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; }
+.elo-level-line { margin: 0; font-size: .92rem; }
+.elo-uncertain { display: inline-block; font-size: .78rem; color: var(--warn); margin-left: 6px; }
+.elo-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.elo-meta b { color: var(--text); font-weight: 600; }
+.elo-meta b.up { color: var(--accent); }
+.elo-meta b.down { color: var(--bad); }
+.elo-chart { width: 100%; height: auto; display: block; overflow: visible; }
+.elo-gridline { stroke: var(--line); stroke-width: 1; }
+.elo-guide { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.elo-axis { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.elo-area { fill: var(--accent-soft); opacity: .7; }
+.elo-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.elo-dot { fill: var(--accent); opacity: .75; }
+.elo-dot-last { fill: var(--accent); stroke: var(--card); stroke-width: 2.5; }
+
 /* Profile */
 .profile-cols { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .findings { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
@@ -100,6 +132,10 @@ dialog::backdrop { background: rgb(10 14 12 / .6); backdrop-filter: blur(2px); }
 .segmented { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin: 12px 0 4px; }
 .segmented button { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
 #position-text { margin: 8px 0 0; font-size: .92rem; }
+
+@media (max-width: 640px) {
+  .elo-grid { grid-template-columns: repeat(2, 1fr); }
+}
 
 @media (max-width: 480px) {
   .card { padding: 16px; }
